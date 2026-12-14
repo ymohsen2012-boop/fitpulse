@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>FitPulse Pro — Coaching Sportif & Nutrition</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              400: '#a3e635', // Lime 400
+              500: '#84cc16', // Lime 500
+              600: '#65a30d', // Lime 600
+              emerald: '#10b981',
+            },
+            dark: {
+              950: '#09090b',
+              900: '#121215',
+              800: '#18181b',
+              700: '#27272a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3f3f46;
+    }
+    .glass-card {
+      background: rgba(24, 24, 27, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .neon-glow {
+      box-shadow: 0 0 25px rgba(163, 230, 53, 0.18);
+    }
+    @keyframes pulse-border {
+      0%, 100% { border-color: rgba(163, 230, 53, 0.4); }
+      50% { border-color: rgba(163, 230, 53, 0.9); }
+    }
+    .animate-border-glow {
+      animation: pulse-border 2.5s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-brand-400 selection:text-dark-950">
+
+  <!-- Toast Notification Container (Remplace alert()) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 glass-card border-b border-zinc-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Logo -->
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('dashboard')">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-500 to-emerald-400 flex items-center justify-center text-dark-950 font-extrabold shadow-lg shadow-brand-500/20">
+          <i data-lucide="zap" class="w-5 h-5 fill-current"></i>
+        </div>
+        <div>
+          <span class="font-extrabold text-lg tracking-tight text-white">FitPulse</span>
+          <span class="text-xs font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-brand-400/15 text-brand-400 ml-1">Pro</span>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-1 bg-dark-900/90 p-1 rounded-xl border border-zinc-800">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Tableau de bord
+        </button>
+        <button onclick="switchTab('workouts')" data-tab="workouts" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
+          <i data-lucide="dumbbell" class="w-4 h-4"></i> Entraînements
+        </button>
+        <button onclick="switchTab('nutrition')" data-tab="nutrition" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
+          <i data-lucide="flame" class="w-4 h-4"></i> Nutrition
+        </button>
+        <button onclick="switchTab('pricing')" data-tab="pricing" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
+          <i data-lucide="crown" class="w-4 h-4 text-amber-400"></i> Abonnements
+        </button>
+        <button onclick="switchTab('creator')" data-tab="creator" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
+          <i data-lucide="trending-up" class="w-4 h-4 text-emerald-400"></i> Espace Revenus
+        </button>
+      </nav>
+
+      <!-- Right Controls: Plan Status & Quick Test Switcher -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Currency Switcher (EUR / MAD) -->
+        <button onclick="toggleCurrency()" id="currency-btn" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 border border-zinc-700/60 transition" title="Changer la devise">
+          MAD (DH)
+        </button>
+
+        <!-- Plan Badge / Upgrade Button -->
+        <button onclick="switchTab('pricing')" id="header-plan-badge" class="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full transition shadow-sm">
+          <!-- Populated by JS -->
+        </button>
+      </div>
+    </div>
+
+    <!-- Developer / Owner Quick Simulation Bar -->
+    <div class="bg-zinc-900/95 border-t border-zinc-800/80 px-4 py-1.5 text-xs">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-zinc-400">
+          <span class="inline-block w-2 h-2 rounded-full bg-brand-400 animate-pulse"></span>
+          <span>Mode Test Créateur :</span>
+          <strong id="sim-status-label" class="text-white">Utilisateur Gratuit (avec pubs)</strong>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="setPlan('free', true)" class="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition">Tester Gratuit</button>
+          <button onclick="setPlan('pro', true)" class="px-2 py-0.5 rounded bg-brand-400/20 hover:bg-brand-400/30 text-brand-400 font-semibold transition">Tester Pro</button>
+          <button onclick="setPlan('elite', true)" class="px-2 py-0.5 rounded bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 font-semibold transition">Tester Elite</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-6 pb-28 md:pb-12">
+
+    <!-- Simulated Ad Banner (Visible ONLY on Free Tier) -->
+    <div id="ad-banner-top" class="mb-6 rounded-xl bg-gradient-to-r from-zinc-900 via-zinc-800/90 to-zinc-900 border border-zinc-700/70 p-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 relative overflow-hidden">
+      <div class="flex items-center gap-3">
+        <span class="text-[10px] uppercase tracking-widest font-bold px-2 py-0.5 rounded bg-zinc-700 text-zinc-300 shrink-0">Annonce • AdSense</span>
+        <p class="text-xs sm:text-sm text-zinc-300">
+          <strong class="text-white">Protéine Whey Isolate -25%</strong> — Livraison rapide partout au Maroc & Europe. Code : <span class="text-brand-400 font-mono">FIT25</span>
+        </p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="switchTab('pricing')" class="text-xs font-semibold text-brand-400 hover:underline flex items-center gap-1">
+          <i data-lucide="shield-off" class="w-3.5 h-3.5"></i> Retirer les pubs (Passer Pro)
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="tab-section space-y-6">
+      <!-- Hero Welcome -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-br from-zinc-900 via-zinc-900 to-zinc-800/60 p-6 rounded-2xl border border-zinc-800">
+        <div>
+          <p class="text-sm text-brand-400 font-semibold mb-1">Prêt pour ta séance du jour ?</p>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Tableau de bord Athlète</h1>
+          <p class="text-sm text-zinc-400 mt-1">Suis tes calories, valide tes entraînements et débloque tout ton potentiel.</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <button onclick="switchTab('workouts')" class="px-4 py-2.5 rounded-xl bg-brand-400 hover:bg-brand-500 text-dark-950 font-bold text-sm transition flex items-center gap-2 shadow-lg shadow-brand-400/20">
+            <i data-lucide="play" class="w-4 h-4 fill-current"></i> Lancer une séance
+          </button>
+          <button onclick="switchTab('nutrition')" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-sm border border-zinc-700 transition flex items-center gap-2">
+            <i data-lucide="plus-circle" class="w-4 h-4 text-brand-400"></i> Ajouter un repas
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Calories Card -->
+        <div class="glass-card p-5 rounded-2xl">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Calories du jour</span>
+            <div class="w-8 h-8 rounded-lg bg-orange-500/15 text-orange-400 flex items-center justify-center">
+              <i data-lucide="flame" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div class="flex items-baseline gap-1.5">
+            <span id="dash-cal-consumed" class="text-2xl font-extrabold text-white">0</span>
+            <span class="text-sm text-zinc-400">/ <span id="dash-cal-target">2200</span> kcal</span>
+          </div>
+          <div class="w-full h-2 bg-zinc-800 rounded-full mt-3 overflow-hidden">
+            <div id="dash-cal-bar" class="h-full bg-gradient-to-r from-orange-500 to-brand-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Proteins Card -->
+        <div class="glass-card p-5 rounded-2xl">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Protéines</span>
+            <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+              <i data-lucide="beef" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div class="flex items-baseline gap-1.5">
+            <span id="dash-prot-consumed" class="text-2xl font-extrabold text-white">0g</span>
+            <span class="text-sm text-zinc-400">/ <span id="dash-prot-target">160</span>g</span>
+          </div>
+          <div class="w-full h-2 bg-zinc-800 rounded-full mt-3 overflow-hidden">
+            <div id="dash-prot-bar" class="h-full bg-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Workouts Completed -->
+        <div class="glass-card p-5 rounded-2xl">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Séances validées</span>
+            <div class="w-8 h-8 rounded-lg bg-brand-400/15 text-brand-400 flex items-center justify-center">
+              <i data-lucide="trophy" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="dash-workouts-count" class="text-2xl font-extrabold text-white">0</span>
+            <span class="text-xs font-medium text-brand-400 bg-brand-400/10 px-2 py-0.5 rounded-full">Série active</span>
+          </div>
+          <p class="text-xs text-zinc-400 mt-3">Objectif hebdo : 4 séances</p>
+        </div>
+
+        <!-- Subscription Status -->
+        <div class="glass-card p-5 rounded-2xl border border-brand-400/20">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Statut Membre</span>
+            <div class="w-8 h-8 rounded-lg bg-amber-400/15 text-amber-400 flex items-center justify-center">
+              <i data-lucide="crown" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div id="dash-plan-name" class="text-xl font-extrabold text-white capitalize">Plan Starter (Gratuit)</div>
+          <button onclick="switchTab('pricing')" id="dash-plan-cta" class="mt-3 text-xs font-bold text-brand-400 hover:text-brand-300 flex items-center gap-1">
+            Débloquer tous les programmes <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Two Columns: Quick Workouts & AI Coach / Pro Upsell -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Recommended Workouts -->
+        <div class="lg:col-span-2 glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+              <i data-lucide="zap" class="w-5 h-5 text-brand-400"></i> Séances recommandées
+            </h2>
+            <button onclick="switchTab('workouts')" class="text-xs font-semibold text-zinc-400 hover:text-white">Voir tout →</button>
+          </div>
+          <div id="dash-workout-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- AI Coach Generator (Elite Feature) -->
+        <div class="glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between border border-amber-400/25 relative overflow-hidden">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-400/15 text-amber-300 flex items-center gap-1">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Coach IA Elite
+              </span>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-2">Programme Express Sur-Mesure</h3>
+            <p class="text-xs text-zinc-400 leading-relaxed mb-4">
+              Génère instantanément une séance adaptée à ton niveau et ton matériel disponible grâce à notre algorithme Elite.
+            </p>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs text-zinc-400 mb-1">Zone ciblée</label>
+                <select id="ai-focus" class="w-full bg-dark-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-400">
+                  <option value="fullbody">Corps entier & Calisthénie</option>
+                  <option value="upper">Haut du corps (Pompes / Tractions)</option>
+                  <option value="core">Abdos & Gainage Explosif</option>
+                  <option value="hiit">Brûle-graisses HIIT 15 min</option>
+                </select>
+              </div>
+              <div id="ai-output-box" class="hidden p-3 rounded-xl bg-dark-900/90 border border-zinc-800 text-xs text-zinc-300 space-y-1.5">
+                <!-- AI generated plan appears here -->
+              </div>
+            </div>
+          </div>
+
+          <button onclick="generateAIWorkout()" class="mt-5 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-brand-400 hover:opacity-95 text-dark-950 font-extrabold text-sm transition flex items-center justify-center gap-2 shadow-lg">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span id="ai-btn-text">Générer ma séance IA</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: WORKOUTS ==================== -->
+    <section id="tab-workouts" class="tab-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-extrabold text-white">Programmes & Entraînements</h1>
+          <p class="text-sm text-zinc-400">Séances guidées avec minuteur intégré et suivi des répétitions.</p>
+        </div>
+        <!-- Category Filters -->
+        <div class="flex flex-wrap gap-2" id="workout-filters">
+          <button onclick="filterWorkouts('all')" data-filter="all" class="filter-btn active px-3.5 py-1.5 rounded-xl text-xs font-bold bg-brand-400 text-dark-950 transition">Tous</button>
+          <button onclick="filterWorkouts('Calisthénie')" data-filter="Calisthénie" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-800 text-zinc-300 hover:bg-zinc-700 transition">Calisthénie</button>
+          <button onclick="filterWorkouts('Force')" data-filter="Force" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-800 text-zinc-300 hover:bg-zinc-700 transition">Force</button>
+          <button onclick="filterWorkouts('Cardio HIIT')" data-filter="Cardio HIIT" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-800 text-zinc-300 hover:bg-zinc-700 transition">Cardio HIIT</button>
+          <button onclick="filterWorkouts('Mobilité')" data-filter="Mobilité" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-800 text-zinc-300 hover:bg-zinc-700 transition">Mobilité</button>
+        </div>
+      </div>
+
+      <!-- Workouts Grid -->
+      <div id="workouts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: NUTRITION ==================== -->
+    <section id="tab-nutrition" class="tab-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-extrabold text-white">Nutrition & Suivi des Macros</h1>
+          <p class="text-sm text-zinc-400">Calcule tes besoins caloriques et enregistre tes repas quotidiens.</p>
+        </div>
+        <button onclick="resetDailyMeals()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-300 border border-zinc-700 flex items-center gap-1.5 transition">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Réinitialiser la journée
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Left: Macro Calculator & Targets -->
+        <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+              <i data-lucide="calculator" class="w-5 h-5 text-brand-400"></i> Calculateur Calories
+            </h2>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-brand-400/15 text-brand-400">Mifflin-St Jeor</span>
+          </div>
+
+          <form id="macro-form" onsubmit="calculateMacros(event)" class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-zinc-400 mb-1">Sexe</label>
+                <select id="calc-gender" class="w-full bg-dark-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white">
+                  <option value="male">Homme</option>
+                  <option value="female">Femme</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-zinc-400 mb-1">Âge (ans)</label>
+                <input type="number" id="calc-age" value="22" min="14" max="90" required class="w-full bg-dark-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-zinc-400 mb-1">Poids (kg)</label>
+                <input type="number" id="calc-weight" value="72" min="35" max="200" required class="w-full bg-dark-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white" />
+              </div>
+              <div>
+                <label class="block text-xs text-zinc-400 mb-1">Taille (cm)</label>
+                <input type="number" id="calc-height" value="178" min="120" max="230" required class="w-full bg-dark-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Niveau d'activité</label>
+              <select id="calc-activity" class="w-full bg-dark-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white">
+                <option value="1.2">Sédentaire (peu d'exercice)</option>
+                <option value="1.375">Léger (1 à 3 séances/sem)</option>
+                <option value="1.55" selected>Modéré (3 à 5 séances/sem)</option>
+                <option value="1.725">Intense (6 à 7 séances/sem)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Objectif</label>
+              <select id="calc-goal" class="w-full bg-dark-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white">
+                <option value="cut">Perte de gras / Sèche (-400 kcal)</option>
+                <option value="maintain">Maintien du poids</option>
+                <option value="bulk" selected>Prise de muscle (+350 kcal)</option>
+              </select>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-400 hover:bg-brand-500 text-dark-950 font-bold text-sm transition">
+              Recalculer mes objectifs
+            </button>
+          </form>
+
+          <!-- Target Summary -->
+          <div class="pt-3 border-t border-zinc-800 grid grid-cols-3 gap-2 text-center">
+            <div class="bg-dark-900 p-2.5 rounded-xl border border-zinc-800">
+              <div class="text-[11px] text-zinc-400">Protéines</div>
+              <div id="target-prot-display" class="text-sm font-extrabold text-emerald-400">160g</div>
+            </div>
+            <div class="bg-dark-900 p-2.5 rounded-xl border border-zinc-800">
+              <div class="text-[11px] text-zinc-400">Glucides</div>
+              <div id="target-carbs-display" class="text-sm font-extrabold text-sky-400">260g</div>
+            </div>
+            <div class="bg-dark-900 p-2.5 rounded-xl border border-zinc-800">
+              <div class="text-[11px] text-zinc-400">Lipides</div>
+              <div id="target-fats-display" class="text-sm font-extrabold text-amber-400">65g</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Middle & Right: Daily Food Log + Pro Meal Plans -->
+        <div class="lg:col-span-2 space-y-6">
+          <!-- Add Food Card -->
+          <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+              <i data-lucide="utensils" class="w-5 h-5 text-brand-400"></i> Journal Alimentaire du Jour
+            </h2>
+
+            <!-- Quick Preset Foods -->
+            <div>
+              <p class="text-xs text-zinc-400 mb-2">Ajout rapide (1 clic) :</p>
+              <div class="flex flex-wrap gap-2" id="quick-foods-container">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Custom Food Form -->
+            <form onsubmit="addCustomFood(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-2 border-t border-zinc-800/80">
+              <select id="food-meal-type" class="sm:col-span-3 bg-dark-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+                <option value="Petit-déjeuner">Petit-déjeuner</option>
+                <option value="Déjeuner">Déjeuner</option>
+                <option value="Collation">Collation</option>
+                <option value="Dîner">Dîner</option>
+              </select>
+              <input type="text" id="food-name" placeholder="Nom de l'aliment (ex: Tajine poulet)" required class="sm:col-span-4 bg-dark-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white" />
+              <input type="number" id="food-cals" placeholder="Kcal" required min="1" max="3000" class="sm:col-span-2 bg-dark-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white" />
+              <input type="number" id="food-prot" placeholder="Prot (g)" required min="0" max="300" class="sm:col-span-2 bg-dark-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white" />
+              <button type="submit" class="sm:col-span-1 bg-brand-400 hover:bg-brand-500 text-dark-950 font-bold rounded-xl py-2 flex items-center justify-center transition" title="Ajouter">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+              </button>
+            </form>
+
+            <!-- Logged Meals List -->
+            <div id="logged-meals-list" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Exclusive Pro Meal Plans -->
+          <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                <i data-lucide="book-open" class="w-5 h-5 text-amber-400"></i> Plans Repas & Recettes Pro
+              </h2>
+              <span class="text-xs font-bold text-amber-400 bg-amber-400/10 px-2.5 py-1 rounded-full">Exclusif Pro & Elite</span>
+            </div>
+            <div id="pro-recipes-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: PRICING / MONETIZATION ==================== -->
+    <section id="tab-pricing" class="tab-section hidden space-y-8">
+      <div class="text-center max-w-2xl mx-auto space-y-3">
+        <span class="text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-brand-400/15 text-brand-400">Passe au niveau supérieur</span>
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Choisis ton plan FitPulse</h1>
+        <p class="text-sm text-zinc-400">
+          Commence gratuitement ou débloque les programmes avancés, les plans nutritionnels complets et supprime les publicités.
+        </p>
+      </div>
+
+      <!-- Pricing Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+        <!-- Free Plan -->
+        <div class="glass-card rounded-2xl p-6 flex flex-col justify-between border border-zinc-800">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg font-bold text-white">Starter</h3>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-300">Gratuit</span>
+            </div>
+            <div class="mb-6">
+              <span class="text-3xl font-extrabold text-white" data-price-free>0 DH</span>
+              <span class="text-sm text-zinc-400">/ mois</span>
+            </div>
+            <ul class="space-y-3 text-sm text-zinc-300">
+              <li class="flex items-start gap-2.5"><i data-lucide="check" class="w-4 h-4 text-brand-400 shrink-0 mt-0.5"></i> Entraînements de base (Pompes, Gainage, Cardio)</li>
+              <li class="flex items-start gap-2.5"><i data-lucide="check" class="w-4 h-4 text-brand-400 shrink-0 mt-0.5"></i> Calculateur de calories & journal manuel</li>
+              <li class="flex items-start gap-2.5"><i data-lucide="check" class="w-4 h-4 text-brand-400 shrink-0 mt-0.5"></i> Minuteur d'entraînement intégré</li>
+              <li class="flex items-start gap-2.5 text-zinc-500"><i data-lucide="x" class="w-4 h-4 text-zinc-600 shrink-0 mt-0.5"></i> Contient des bannières publicitaires</li>
+              <li class="flex items-start gap-2.5 text-zinc-500"><i data-lucide="x" class="w-4 h-4 text-zinc-600 shrink-0 mt-0.5"></i> Programmes Pro & Recettes verrouillés</li>
+            </ul>
+          </div>
+          <button onclick="setPlan('free', true)" id="btn-plan-free" class="mt-8 w-full py-3 rounded-xl font-bold text-sm border border-zinc-700 hover:bg-zinc-800 text-white transition">
+            Plan actuel
+          </button>
+        </div>
+
+        <!-- Pro Plan (Most Popular) -->
+        <div class="glass-card rounded-2xl p-6 flex flex-col justify-between border-2 border-brand-400 neon-glow relative">
+          <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-brand-400 text-dark-950 text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full shadow">
+            Le plus populaire
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg font-bold text-white">FitPulse Pro</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-brand-400/20 text-brand-400">Populaire</span>
+            </div>
+            <div class="mb-6">
+              <span class="text-3xl font-extrabold text-white" id="price-pro-display">99 DH</span>
+              <span class="text-sm text-zinc-400">/ mois</span>
+            </div>
+            <ul class="space-y-3 text-sm text-zinc-200">
+              <li class="flex items-start gap-2.5"><i data-lucide="check" class="w-4 h-4 text-brand-400 shrink-0 mt-0.5"></i> <strong>Tous les programmes avancés</strong> (Calisthénie Pro, Prise de masse, Sèche)</li>
+              <li class="flex items-start gap-2.5"><i data-lucide="check" class="w-4 h-4 text-brand-400 shrink-0 mt-0.5"></i> <strong>Zéro publicité</strong> dans toute l'application</li>
+              <li class="flex items-start gap-2.5"><i data-lucide="check" class="w-4 h-4 text-brand-400 shrink-0 mt-0.5"></i> Plans repas complets & recettes hyperprotéinées</li>
+              <li class="flex items-start gap-2.5"><i data-lucide="check" class="w-4 h-4 text-brand-400 shrink-0 mt-0.5"></i> Suivi détaillé des macronutriments</li>
+            </ul>
+          </div>
+          <button onclick="openCheckoutModal('pro')" id="btn-plan-pro" class="mt-8 w-full py-3 rounded-xl font-extrabold text-sm bg-brand-400 hover:bg-brand-500 text-dark-950 transition shadow-lg shadow-brand-400/25">
+            Passer à FitPulse Pro
+          </button>
+        </div>
+
+        <!-- Elite Plan -->
+        <div class="glass-card rounded-2xl p-6 flex flex-col justify-between border border-amber-400/40">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg font-bold text-white">Elite Coaching</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-400/15 text-amber-300">IA + VIP</span>
+            </div>
+            <div class="mb-6">
+              <span class="text-3xl font-extrabold text-white" id="price-elite-display">249 DH</span>
+              <span class="text-sm text-zinc-400">/ mois</span>
+            </div>
+            <ul class="space-y-3 text-sm text-zinc-300">
+              <li class="flex items-start gap-2.5"><i data-lucide="check" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i> Tout ce qui est inclus dans <strong>FitPulse Pro</strong></li>
+              <li class="flex items-start gap-2.5"><i data-lucide="sparkles" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i> <strong>Générateur de séances par IA</strong> illimité</li>
+              <li class="flex items-start gap-2.5"><i data-lucide="check" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i> Ajustement hebdomadaire automatique des macros</li>
+              <li class="flex items-start gap-2.5"><i data-lucide="check" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i> Accès prioritaire aux nouveaux défis</li>
+            </ul>
+          </div>
+          <button onclick="openCheckoutModal('elite')" id="btn-plan-elite" class="mt-8 w-full py-3 rounded-xl font-extrabold text-sm bg-gradient-to-r from-amber-400 to-orange-400 hover:opacity-95 text-dark-950 transition">
+            Choisir Elite Coaching
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: CREATOR / REVENUE DASHBOARD ==================== -->
+    <section id="tab-creator" class="tab-section hidden space-y-6">
+      <div class="bg-gradient-to-r from-emerald-950/60 via-zinc-900 to-zinc-900 border border-emerald-500/30 p-6 rounded-2xl">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Espace Propriétaire & Monétisation</span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Simulateur de Revenus & Déploiement Gratuit</h1>
+            <p class="text-sm text-zinc-300 mt-1">Estime tes gains mensuels selon ton nombre d'utilisateurs et découvre comment encaisser tes premiers paiements sans frais d'hébergement.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Revenue Simulator -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Sliders -->
+        <div class="glass-card p-6 rounded-2xl space-y-5">
+          <h2 class="text-lg font-bold text-white flex items-center gap-2">
+            <i data-lucide="sliders" class="w-5 h-5 text-brand-400"></i> Paramètres de ton audience
+          </h2>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="text-zinc-400">Utilisateurs actifs mensuels</span>
+              <span id="sim-users-val" class="font-bold text-white">2 000 utilisateurs</span>
+            </div>
+            <input type="range" id="sim-users" min="100" max="50000" step="100" value="2000" oninput="updateRevenueSim()" class="w-full accent-brand-400 cursor-pointer" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="text-zinc-400">Taux de conversion Pro (9,99 € / 99 DH)</span>
+              <span id="sim-conv-pro-val" class="font-bold text-brand-400">4 %</span>
+            </div>
+            <input type="range" id="sim-conv-pro" min="1" max="15" step="0.5" value="4" oninput="updateRevenueSim()" class="w-full accent-brand-400 cursor-pointer" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="text-zinc-400">Taux de conversion Elite (24,99 € / 249 DH)</span>
+              <span id="sim-conv-elite-val" class="font-bold text-amber-400">1 %</span>
+            </div>
+            <input type="range" id="sim-conv-elite" min="0" max="8" step="0.5" value="1" oninput="updateRevenueSim()" class="w-full accent-amber-400 cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- Calculated Revenue Cards -->
+        <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="glass-card p-5 rounded-2xl flex flex-col justify-between border border-brand-400/20">
+            <div>
+              <span class="text-xs font-semibold text-zinc-400 uppercase">Abonnements (MRR)</span>
+              <div id="rev-subs-total" class="text-2xl sm:text-3xl font-extrabold text-brand-400 mt-2">12 900 DH</div>
+              <p id="rev-subs-eur" class="text-xs text-zinc-400 mt-1">≈ 1 299 € / mois</p>
+            </div>
+            <p class="text-xs text-zinc-300 mt-4 pt-3 border-t border-zinc-800">
+              <span id="rev-paying-users" class="font-bold text-white">100</span> abonnés payants actifs
+            </p>
+          </div>
+
+          <div class="glass-card p-5 rounded-2xl flex flex-col justify-between">
+            <div>
+              <span class="text-xs font-semibold text-zinc-400 uppercase">Publicités (Version Gratuite)</span>
+              <div id="rev-ads-total" class="text-2xl sm:text-3xl font-extrabold text-sky-400 mt-2">1 520 DH</div>
+              <p id="rev-ads-eur" class="text-xs text-zinc-400 mt-1">≈ 152 € / mois (AdSense)</p>
+            </div>
+            <p class="text-xs text-zinc-300 mt-4 pt-3 border-t border-zinc-800">
+              Généré par <span id="rev-free-users" class="font-bold text-white">1 900</span> utilisateurs gratuits
+            </p>
+          </div>
+
+          <div class="glass-card p-5 rounded-2xl flex flex-col justify-between bg-gradient-to-b from-emerald-950/40 to-zinc-900 border border-emerald-400/40">
+            <div>
+              <span class="text-xs font-bold text-emerald-400 uppercase">Revenu Total Estimé</span>
+              <div id="rev-grand-total" class="text-2xl sm:text-3xl font-extrabold text-white mt-2">14 420 DH</div>
+              <p id="rev-grand-eur" class="text-xs text-emerald-300 mt-1">≈ 1 451 € / mois</p>
+            </div>
+            <p class="text-xs text-zinc-300 mt-4 pt-3 border-t border-zinc-800">
+              Hébergement PWA : <strong class="text-emerald-400">0 DH (100% Gratuit)</strong>
+            </p>
+          </div>
+
+          <!-- Actionable Launch Checklist -->
+          <div class="sm:col-span-3 glass-card p-5 rounded-2xl space-y-3">
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="rocket" class="w-4 h-4 text-brand-400"></i> Comment lancer et encaisser l'argent en 3 étapes gratuites :
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div class="p-3.5 rounded-xl bg-dark-900 border border-zinc-800 space-y-1">
+                <span class="font-extrabold text-brand-400">1. Héberger gratuitement (0 €)</span>
+                <p class="text-zinc-300 leading-relaxed">Dépose ce fichier sur <strong>Vercel</strong>, <strong>Netlify</strong> ou <strong>GitHub Pages</strong>. Tes utilisateurs sur iPhone/Android peuvent l'installer sur leur écran d'accueil sans payer les 99 $/an de l'App Store.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-dark-900 border border-zinc-800 space-y-1">
+                <span class="font-extrabold text-emerald-400">2. Activer les paiements réels</span>
+                <p class="text-zinc-300 leading-relaxed">Crée un lien de paiement gratuit sur <strong>Stripe Payment Links</strong>, <strong>LemonSqueezy</strong> (idéal au Maroc sans société complexe au début) ou <strong>PayPal</strong> et relie-le au bouton d'abonnement.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-dark-900 border border-zinc-800 space-y-1">
+                <span class="font-extrabold text-sky-400">3. Monétiser les utilisateurs gratuits</span>
+                <p class="text-zinc-300 leading-relaxed">Remplace la bannière de démonstration par ton script <strong>Google AdSense</strong> ou des liens d'affiliation (compléments alimentaires, tapis de sport, équipements).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 glass-card border-t border-zinc-800 px-2 py-2 flex justify-around items-center">
+    <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn-mobile flex flex-col items-center gap-1 p-1.5 rounded-lg text-[11px] font-medium">
+      <i data-lucide="layout-dashboard" class="w-5 h-5"></i> Accueil
+    </button>
+    <button onclick="switchTab('workouts')" data-tab="workouts" class="nav-btn-mobile flex flex-col items-center gap-1 p-1.5 rounded-lg text-[11px] font-medium">
+      <i data-lucide="dumbbell" class="w-5 h-5"></i> Sport
+    </button>
+    <button onclick="switchTab('nutrition')" data-tab="nutrition" class="nav-btn-mobile flex flex-col items-center gap-1 p-1.5 rounded-lg text-[11px] font-medium">
+      <i data-lucide="flame" class="w-5 h-5"></i> Nutrition
+    </button>
+    <button onclick="switchTab('pricing')" data-tab="pricing" class="nav-btn-mobile flex flex-col items-center gap-1 p-1.5 rounded-lg text-[11px] font-medium">
+      <i data-lucide="crown" class="w-5 h-5 text-amber-400"></i> Pro
+    </button>
+    <button onclick="switchTab('creator')" data-tab="creator" class="nav-btn-mobile flex flex-col items-center gap-1 p-1.5 rounded-lg text-[11px] font-medium">
+      <i data-lucide="trending-up" class="w-5 h-5 text-emerald-400"></i> Revenus
+    </button>
+  </nav>
+
+  <!-- ==================== MODAL 1: WORKOUT TIMER & PLAYER ==================== -->
+  <div id="workout-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-dark-900 border border-zinc-800 rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl relative">
+      <button onclick="closeWorkoutModal()" class="absolute top-4 right-4 p-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-white">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <div>
+        <span id="modal-w-cat" class="text-xs font-bold uppercase tracking-wider text-brand-400">Calisthénie</span>
+        <h3 id="modal-w-title" class="text-xl font-extrabold text-white mt-0.5">Titre de la séance</h3>
+        <p id="modal-w-desc" class="text-xs text-zinc-400 mt-1">Description</p>
+      </div>
+
+      <!-- Interactive Countdown Timer -->
+      <div class="bg-dark-950 border border-zinc-800 rounded-2xl p-5 text-center space-y-3">
+        <div class="text-xs uppercase tracking-widest text-zinc-400 font-semibold">Chronomètre d'effort / Repos</div>
+        <div id="timer-display" class="text-5xl font-extrabold font-mono text-brand-400 tracking-wider">00:45</div>
+        <div class="flex items-center justify-center gap-2 pt-1">
+          <button onclick="setTimerPreset(30)" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-300">30s</button>
+          <button onclick="setTimerPreset(45)" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-300">45s</button>
+          <button onclick="setTimerPreset(60)" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-300">60s</button>
+          <button onclick="setTimerPreset(90)" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-300">90s</button>
+        </div>
+        <div class="flex justify-center gap-3 pt-2">
+          <button onclick="toggleTimer()" id="timer-start-btn" class="px-5 py-2 rounded-xl bg-brand-400 hover:bg-brand-500 text-dark-950 font-bold text-sm flex items-center gap-1.5 transition">
+            <i data-lucide="play" class="w-4 h-4 fill-current"></i> Démarrer
+          </button>
+          <button onclick="resetTimer()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-sm transition">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Exercises Checklist -->
+      <div class="space-y-2 max-h-48 overflow-y-auto pr-1" id="modal-w-exercises">
+        <!-- Populated by JS -->
+      </div>
+
+      <button onclick="completeWorkout()" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-dark-950 font-extrabold text-sm transition flex items-center justify-center gap-2">
+        <i data-lucide="check-circle-2" class="w-4 h-4"></i> Terminer et valider la séance
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: STRIPE / PAYMENT CHECKOUT SIMULATION ==================== -->
+  <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-dark-900 border border-zinc-700 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl relative">
+      <button onclick="closeCheckoutModal()" class="absolute top-4 right-4 p-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-white">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-brand-400/20 text-brand-400 flex items-center justify-center">
+          <i data-lucide="lock" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="checkout-plan-title" class="text-lg font-extrabold text-white">Abonnement FitPulse Pro</h3>
+          <p id="checkout-plan-price" class="text-xs text-brand-400 font-bold">99 DH / mois • Sans engagement</p>
+        </div>
+      </div>
+
+      <!-- Express Pay Buttons (Apple Pay / Google Pay simulation) -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="processSimulatedPayment()" class="py-2.5 rounded-xl bg-white text-black font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-zinc-200 transition">
+          <i data-lucide="smartphone" class="w-4 h-4"></i> Apple Pay
+        </button>
+        <button onclick="processSimulatedPayment()" class="py-2.5 rounded-xl bg-zinc-800 border border-zinc-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-zinc-700 transition">
+          <i data-lucide="credit-card" class="w-4 h-4 text-brand-400"></i> Google Pay
+        </button>
+      </div>
+
+      <div class="relative flex py-1 items-center">
+        <div class="flex-grow border-t border-zinc-800"></div>
+        <span class="flex-shrink mx-3 text-[11px] text-zinc-500 uppercase">ou par carte bancaire</span>
+        <div class="flex-grow border-t border-zinc-800"></div>
+      </div>
+
+      <form onsubmit="event.preventDefault(); processSimulatedPayment();" class="space-y-3">
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Nom sur la carte</label>
+          <input type="text" value="Youssef Benali" required class="w-full bg-dark-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Numéro de carte (Mode Démo)</label>
+          <input type="text" value="4242 •••• •••• 4242" required class="w-full bg-dark-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white font-mono" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Expiration</label>
+            <input type="text" value="09/29" required class="w-full bg-dark-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">CVC</label>
+            <input type="text" value="842" required class="w-full bg-dark-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white font-mono" />
+          </div>
+        </div>
+
+        <button type="submit" id="checkout-submit-btn" class="w-full py-3 rounded-xl bg-brand-400 hover:bg-brand-500 text-dark-950 font-extrabold text-sm transition shadow-lg shadow-brand-400/20 mt-2">
+          Confirmer et débloquer maintenant
+        </button>
+      </form>
+
+      <p class="text-[11px] text-center text-zinc-500">
+        Simulation sécurisée prête à être connectée à Stripe Checkout ou LemonSqueezy.
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    // --- 1. DATA & STATE INITIALIZATION ---
+    const WORKOUTS_DATA = [
+      {
+        id: 'w1',
+        title: 'Fondations Calisthénie & Pompes',
+        category: 'Calisthénie',
+        level: 'Débutant',
+        duration: '20 min',
+        calories: 180,
+        tier: 'free',
+        desc: 'Maîtrise le poids de ton corps avec des séries progressives de pompes et de gainage.',
+        exercises: [
+          '4 × 12 Pompes classiques (contrôlées)',
+          '3 × 45 sec Planche / Gainage abdominal',
+          '3 × 15 Squats au poids du corps',
+          '3 × 10 Dips sur chaise ou banc'
+        ]
+      },
+      {
+        id: 'w2',
+        title: 'Cardio Brûle-Graisses Express',
+        category: 'Cardio HIIT',
+        level: 'Tous niveaux',
+        duration: '15 min',
+        calories: 210,
+        tier: 'free',
+        desc: 'Circuit haute intensité sans matériel pour stimuler le métabolisme rapidement.',
+        exercises: [
+          '40s Jumping Jacks / 20s Repos',
+          '40s Mountain Climbers / 20s Repos',
+          '40s Montées de genoux / 20s Repos',
+          '40s Burpees sans pompe / 20s Repos (3 tours)'
+        ]
+      },
+      {
+        id: 'w3',
+        title: 'Calisthénie Pro : Tractions & Dips',
+        category: 'Calisthénie',
+        level: 'Avancé',
+        duration: '40 min',
+        calories: 340,
+        tier: 'pro',
+        desc: 'Développe un dos large et des épaules solides grâce aux mouvements polyarticulaires.',
+        exercises: [
+          '5 × 8 Tractions pronation strictes',
+          '4 × 12 Dips aux barres parallèles',
+          '4 × 10 Pompes déclinées (pieds surélevés)',
+          '3 × 15 Relevés de jambes suspendu'
+        ]
+      },
+      {
+        id: 'w4',
+        title: 'Hypertrophie & Prise de Masse',
+        category: 'Force',
+        level: 'Intermédiaire',
+        duration: '45 min',
+        calories: 360,
+        tier: 'pro',
+        desc: 'Volume d’entraînement ciblé pour maximiser la croissance musculaire.',
+        exercises: [
+          '4 × 10 Développé couché ou Pompes lestées',
+          '4 × 12 Rowing haltères ou barre',
+          '4 × 12 Fentes bulgares par jambe',
+          '3 × 15 Élévations latérales épaules'
+        ]
+      },
+      {
+        id: 'w5',
+        title: 'Sèche Extrême & Tabata',
+        category: 'Cardio HIIT',
+        level: 'Avancé',
+        duration: '25 min',
+        calories: 310,
+        tier: 'pro',
+        desc: 'Protocole Tabata 20s effort maximal / 10s repos pour éliminer le gras tenace.',
+        exercises: [
+          '8 tours : Burpees explosifs (20s / 10s)',
+          '8 tours : Squats sautés (20s / 10s)',
+          '8 tours : Pompes explosives (20s / 10s)',
+          '5 min Gainage dynamique final'
+        ]
+      },
+      {
+        id: 'w6',
+        title: 'Mobilité Articulaire & Récupération',
+        category: 'Mobilité',
+        level: 'Tous niveaux',
+        duration: '15 min',
+        calories: 75,
+        tier: 'free',
+        desc: 'Déverrouille tes hanches, tes épaules et ta colonne après une longue journée.',
+        exercises: [
+          '2 min Étirement fléchisseurs de hanche',
+          '2 min Posture du chien tête en bas',
+          '2 min Rotation thoracique au sol',
+          '3 min Respiration profonde diaphragmatique'
+        ]
+      }
+    ];
+
+    const QUICK_FOODS = [
+      { name: '3 Œufs entiers + 2 tranches pain complet', cals: 380, prot: 24, meal: 'Petit-déjeuner' },
+      { name: 'Blanc de poulet (180g) + Riz basmati (150g)', cals: 490, prot: 46, meal: 'Déjeuner' },
+      { name: 'Bol Flocons d’avoine (80g) + Banane', cals: 390, prot: 12, meal: 'Petit-déjeuner' },
+      { name: 'Shaker Whey Isolate + Amandes (20g)', cals: 240, prot: 28, meal: 'Collation' },
+      { name: 'Pavé de saumon + Légumes grillés', cals: 460, prot: 34, meal: 'Dîner' }
+    ];
+
+    const PRO_RECIPES = [
+      {
+        title: 'Bowl Poulet Teriyaki & Avocat',
+        macros: '540 kcal • 48g Protéines • 52g Glucides',
+        desc: 'Poulet mariné au miel et soja, riz vinaigré, avocat frais et graines de sésame.'
+      },
+      {
+        title: 'Pancakes Protéinés Avoine-Banane',
+        macros: '410 kcal • 32g Protéines • 45g Glucides',
+        desc: 'Prêts en 7 minutes sans sucre raffiné, idéal avant ou après l’entraînement.'
+      },
+      {
+        title: 'Tajine Kefta Épicée & Œufs (Version Fit)',
+        macros: '510 kcal • 44g Protéines • 18g Lipides',
+        desc: 'Bœuf haché 5% MG, sauce tomate maison aux épices douces et œufs pochés.'
+      },
+      {
+        title: 'Mousse Chocolat Noir & Fromage Blanc',
+        macros: '230 kcal • 22g Protéines • 14g Glucides',
+        desc: 'Dessert coupe-faim riche en caséine pour la récupération nocturne.'
+      }
+    ];
+
+    // Default State loaded from localStorage
+    let appState = JSON.parse(localStorage.getItem('fitpulse_state')) || {
+      plan: 'free', // 'free' | 'pro' | 'elite'
+      currency: 'MAD', // 'MAD' | 'EUR'
+      workoutsCompleted: 2,
+      targets: {
+        calories: 2350,
+        protein: 165,
+        carbs: 265,
+        fats: 68
+      },
+      meals: [
+        { id: 1, meal: 'Petit-déjeuner', name: 'Omelette 3 œufs & Avoine', cals: 450, prot: 26 },
+        { id: 2, meal: 'Déjeuner', name: 'Filet de poulet grillé & Riz', cals: 520, prot: 45 }
+      ]
+    };
+
+    let currentFilter = 'all';
+    let selectedCheckoutPlan = 'pro';
+    let activeWorkout = null;
+    let timerSeconds = 45;
+    let timerInterval = null;
+
+    function saveState() {
+      localStorage.setItem('fitpulse_state', JSON.stringify(appState));
+      updateUI();
+    }
+
+    // --- 2. TOAST NOTIFICATION SYSTEM (NO ALERT) ---
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'pro'
+        ? 'bg-zinc-900 border-amber-400 text-white'
+        : type === 'error'
+          ? 'bg-red-950/90 border-red-500 text-red-100'
+          : 'bg-zinc-900 border-brand-400 text-white';
+
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium transition-all duration-300 ${colors}`;
+      toast.innerHTML = `
+        <i data-lucide="${type === 'pro' ? 'crown' : 'check-circle'}" class="w-4 h-4 shrink-0 ${type === 'pro' ? 'text-amber-400' : 'text-brand-400'}"></i>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // --- 3. NAVIGATION & TABS ---
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.remove('hidden');
+
+      // Desktop nav active styles
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.classList.add('bg-zinc-800', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-zinc-400');
+        } else {
+          btn.classList.remove('bg-zinc-800', 'text-white', 'shadow-sm');
+          btn.classList.add('text-zinc-400');
+        }
+      });
+
+      // Mobile nav active styles
+      document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.classList.add('text-brand-400', 'bg-zinc-800/60');
+          btn.classList.remove('text-zinc-400');
+        } else {
+          btn.classList.remove('text-brand-400', 'bg-zinc-800/60');
+          btn.classList.add('text-zinc-400');
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // --- 4. SUBSCRIPTION & CURRENCY LOGIC ---
+    function toggleCurrency() {
+      appState.currency = appState.currency === 'MAD' ? 'EUR' : 'MAD';
+      saveState();
+      updateRevenueSim();
+    }
+
+    function setPlan(planName, notify = false) {
+      appState.plan = planName;
+      saveState();
+      if (notify) {
+        const labels = {
+          free: 'Mode Gratuit activé (publicités visibles).',
+          pro: 'Félicitations ! Abonnement FitPulse Pro activé.',
+          elite: 'Bienvenue dans Elite Coaching ! Coach IA débloqué.'
+        };
+        showToast(labels[planName], planName === 'free' ? 'success' : 'pro');
+      }
+    }
+
+    function openCheckoutModal(plan) {
+      selectedCheckoutPlan = plan;
+      const isMad = appState.currency === 'MAD';
+      const title = plan === 'pro' ? 'Abonnement FitPulse Pro' : 'Abonnement Elite Coaching';
+      const price = plan === 'pro'
+        ? (isMad ? '99 DH / mois • Sans engagement' : '9,99 € / mois • Sans engagement')
+        : (isMad ? '249 DH / mois • IA Incluse' : '24,99 € / mois • IA Incluse');
+
+      document.getElementById('checkout-plan-title').textContent = title;
+      document.getElementById('checkout-plan-price').textContent = price;
+
+      const modal = document.getElementById('checkout-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCheckoutModal() {
+      const modal = document.getElementById('checkout-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function processSimulatedPayment() {
+      const btn = document.getElementById('checkout-submit-btn');
+      btn.textContent = 'Validation du paiement...';
+      btn.disabled = true;
+
+      setTimeout(() => {
+        btn.textContent = 'Confirmer et débloquer maintenant';
+        btn.disabled = false;
+        closeCheckoutModal();
+        setPlan(selectedCheckoutPlan, true);
+      }, 800);
+    }
+
+    // --- 5. WORKOUTS & TIMER LOGIC ---
+    function filterWorkouts(category) {
+      currentFilter = category;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        if (btn.dataset.filter === category) {
+          btn.classList.add('bg-brand-400', 'text-dark-950', 'font-bold');
+          btn.classList.remove('bg-zinc-800', 'text-zinc-300');
+        } else {
+          btn.classList.remove('bg-brand-400', 'text-dark-950', 'font-bold');
+          btn.classList.add('bg-zinc-800', 'text-zinc-300');
+        }
+      });
+      renderWorkouts();
+    }
+
+    function renderWorkouts() {
+      const isProUser = appState.plan === 'pro' || appState.plan === 'elite';
+      const filtered = currentFilter === 'all'
+        ? WORKOUTS_DATA
+        : WORKOUTS_DATA.filter(w => w.category === currentFilter);
+
+      const grid = document.getElementById('workouts-grid');
+      grid.innerHTML = filtered.map(w => {
+        const locked = w.tier === 'pro' && !isProUser;
+        return `
+          <div class="glass-card rounded-2xl p-5 flex flex-col justify-between border ${locked ? 'border-zinc-800/90' : 'border-zinc-800 hover:border-brand-400/50'} transition">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-300">${w.category}</span>
+                ${w.tier === 'pro'
+                  ? `<span class="text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-full ${isProUser ? 'bg-brand-400/20 text-brand-400' : 'bg-amber-400/15 text-amber-300'} flex items-center gap-1">
+                      <i data-lucide="${locked ? 'lock' : 'crown'}" class="w-3 h-3"></i> PRO
+                    </span>`
+                  : `<span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400">Gratuit</span>`
+                }
+              </div>
+              <h3 class="text-lg font-bold text-white mb-1">${w.title}</h3>
+              <p class="text-xs text-zinc-400 leading-relaxed mb-4">${w.desc}</p>
+            </div>
+
+            <div>
+              <div class="flex items-center gap-4 text-xs text-zinc-400 pb-4 mb-4 border-b border-zinc-800/80">
+                <span class="flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5 text-brand-400"></i> ${w.duration}</span>
+                <span class="flex items-center gap-1"><i data-lucide="flame" class="w-3.5 h-3.5 text-orange-400"></i> ~${w.calories} kcal</span>
+                <span class="flex items-center gap-1"><i data-lucide="bar-chart-2" class="w-3.5 h-3.5 text-sky-400"></i> ${w.level}</span>
+              </div>
+
+              ${locked
+                ? `<button onclick="switchTab('pricing')" class="w-full py-2.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-amber-300 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="lock" class="w-3.5 h-3.5"></i> Débloquer avec FitPulse Pro
+                  </button>`
+                : `<button onclick="openWorkoutModal('${w.id}')" class="w-full py-2.5 rounded-xl bg-brand-400 hover:bg-brand-500 text-dark-950 font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i> Démarrer la séance
+                  </button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Also render top 2 workouts on Dashboard
+      const dashList = document.getElementById('dash-workout-list');
+      dashList.innerHTML = WORKOUTS_DATA.slice(0, 2).map(w => `
+        <div class="p-4 rounded-xl bg-dark-900/90 border border-zinc-800 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between text-[11px] mb-1.5">
+              <span class="text-brand-400 font-bold">${w.category}</span>
+              <span class="text-zinc-400">${w.duration}</span>
+            </div>
+            <h4 class="font-bold text-sm text-white">${w.title}</h4>
+          </div>
+          <button onclick="openWorkoutModal('${w.id}')" class="w-full py-2 rounded-lg bg-zinc-800 hover:bg-brand-400 hover:text-dark-950 text-white text-xs font-bold transition">
+            Lancer maintenant
+          </button>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    function openWorkoutModal(workoutId) {
+      activeWorkout = WORKOUTS_DATA.find(w => w.id === workoutId);
+      if (!activeWorkout) return;
+
+      document.getElementById('modal-w-cat').textContent = `${activeWorkout.category} • ${activeWorkout.duration}`;
+      document.getElementById('modal-w-title').textContent = activeWorkout.title;
+      document.getElementById('modal-w-desc').textContent = activeWorkout.desc;
+
+      document.getElementById('modal-w-exercises').innerHTML = activeWorkout.exercises.map((ex, i) => `
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-dark-950 border border-zinc-800 cursor-pointer hover:border-zinc-700">
+          <input type="checkbox" class="w-4 h-4 accent-brand-400 rounded" />
+          <span class="text-xs sm:text-sm text-zinc-200 font-medium">${i + 1}. ${ex}</span>
+        </label>
+      `).join('');
+
+      setTimerPreset(45);
+      const modal = document.getElementById('workout-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeWorkoutModal() {
+      stopTimer();
+      const modal = document.getElementById('workout-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function setTimerPreset(seconds) {
+      stopTimer();
+      timerSeconds = seconds;
+      document.getElementById('timer-display').textContent = formatTime(timerSeconds);
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('timer-start-btn');
+      if (timerInterval) {
+        stopTimer();
+      } else {
+        btn.innerHTML = `<i data-lucide="pause" class="w-4 h-4"></i> Pause`;
+        lucide.createIcons();
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            document.getElementById('timer-display').textContent = formatTime(timerSeconds);
+          } else {
+            stopTimer();
+            showToast('Temps écoulé ! Série terminée.', 'success');
+          }
+        }, 1000);
+      }
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      const btn = document.getElementById('timer-start-btn');
+      if (btn) {
+        btn.innerHTML = `<i data-lucide="play" class="w-4 h-4 fill-current"></i> Démarrer`;
+        lucide.createIcons();
+      }
+    }
+
+    function resetTimer() {
+      setTimerPreset(45);
+    }
+
+    function completeWorkout() {
+      appState.workoutsCompleted += 1;
+      saveState();
+      closeWorkoutModal();
+      showToast(`Séance "${activeWorkout.title}" validée ! (+${activeWorkout.calories} kcal brûlées)`);
+    }
+
+    // --- 6. AI WORKOUT GENERATOR (ELITE FEATURE) ---
+    function generateAIWorkout() {
+      if (appState.plan !== 'elite') {
+        showToast('Fonctionnalité réservée aux membres Elite Coaching.', 'pro');
+        switchTab('pricing');
+        return;
+      }
+
+      const focus = document.getElementById('ai-focus').value;
+      const plans = {
+        fullbody: [
+          'Échauffement articulaire (3 min)',
+          '4 × 15 Pompes explosives',
+          '4 × 20 Squats sautés',
+          '3 × 60s Planche commando'
+        ],
+        upper: [
+          '4 × 10 Pompes diamant (Triceps/Pecs)',
+          '4 × 12 Pompes larges',
+          '3 × 15 Dips sur banc',
+          '3 × 40s Gainage latéral'
+        ],
+        core: [
+          '4 × 20 Crunchs bicyclette',
+          '4 × 45s Gainage planche',
+          '3 × 15 Relevés de jambes au sol',
+          '3 × 30s Mountain climbers rapides'
+        ],
+        hiit: [
+          '5 tours (40s effort / 20s repos) :',
+          '• Burpees complets',
+          '• Fentes sautées alternées',
+          '• Sprint sur place genoux hauts'
+        ]
+      };
+
+      const box = document.getElementById('ai-output-box');
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="font-bold text-amber-300 mb-1 flex items-center gap-1">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Séance générée par IA :
+        </div>
+        ${plans[focus].map(line => `<div>• ${line}</div>`).join('')}
+      `;
+      lucide.createIcons();
+      showToast('Ton programme personnalisé IA est prêt !', 'pro');
+    }
+
+    // --- 7. NUTRITION & MACROS LOGIC ---
+    function calculateMacros(e) {
+      e.preventDefault();
+      const gender = document.getElementById('calc-gender').value;
+      const age = parseInt(document.getElementById('calc-age').value);
+      const weight = parseFloat(document.getElementById('calc-weight').value);
+      const height = parseFloat(document.getElementById('calc-height').value);
+      const activity = parseFloat(document.getElementById('calc-activity').value);
+      const goal = document.getElementById('calc-goal').value;
+
+      // Mifflin-St Jeor Equation
+      let bmr = (10 * weight) + (6.25 * height) - (5 * age) + (gender === 'male' ? 5 : -161);
+      let tdee = Math.round(bmr * activity);
+
+      if (goal === 'cut') tdee -= 400;
+      if (goal === 'bulk') tdee += 350;
+
+      const protein = Math.round(weight * 2.1);
+      const fats = Math.round((tdee * 0.25) / 9);
+      const carbs = Math.max(50, Math.round((tdee - (protein * 4) - (fats * 9)) / 4));
+
+      appState.targets = { calories: tdee, protein, carbs, fats };
+      saveState();
+      showToast(`Nouvel objectif calculé : ${tdee} kcal / jour !`);
+    }
+
+    function addQuickFood(idx) {
+      const item = QUICK_FOODS[idx];
+      appState.meals.push({
+        id: Date.now(),
+        meal: item.meal,
+        name: item.name,
+        cals: item.cals,
+        prot: item.prot
+      });
+      saveState();
+      showToast(`Ajouté : ${item.name} (+${item.cals} kcal)`);
+    }
+
+    function addCustomFood(e) {
+      e.preventDefault();
+      const meal = document.getElementById('food-meal-type').value;
+      const name = document.getElementById('food-name').value.trim();
+      const cals = parseInt(document.getElementById('food-cals').value);
+      const prot = parseInt(document.getElementById('food-prot').value);
+
+      appState.meals.push({ id: Date.now(), meal, name, cals, prot });
+      document.getElementById('food-name').value = '';
+      document.getElementById('food-cals').value = '';
+      document.getElementById('food-prot').value = '';
+      saveState();
+      showToast(`Repas enregistré : ${name}`);
+    }
+
+    function removeMeal(id) {
+      appState.meals = appState.meals.filter(m => m.id !== id);
+      saveState();
+    }
+
+    function resetDailyMeals() {
+      appState.meals = [];
+      saveState();
+      showToast('Journal alimentaire vidé pour la nouvelle journée.');
+    }
+
+    function renderNutrition() {
+      // Quick foods buttons
+      document.getElementById('quick-foods-container').innerHTML = QUICK_FOODS.map((f, idx) => `
+        <button onclick="addQuickFood(${idx})" class="text-xs px-3 py-1.5 rounded-xl bg-dark-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 transition flex items-center gap-1.5">
+          <span class="text-brand-400 font-bold">+</span> ${f.name.split('+')[0].trim()} (${f.cals} kcal)
+        </button>
+      `).join('');
+
+      // Logged meals list
+      const list = document.getElementById('logged-meals-list');
+      if (appState.meals.length === 0) {
+        list.innerHTML = `<p class="text-xs text-zinc-500 text-center py-6">Aucun repas enregistré aujourd'hui.</p>`;
+      } else {
+        list.innerHTML = appState.meals.map(m => `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-dark-900/90 border border-zinc-800/80">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-brand-400">${m.meal}</span>
+              <div class="text-xs sm:text-sm font-semibold text-white">${m.name}</div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="text-right">
+                <div class="text-xs font-bold text-white">${m.cals} kcal</div>
+                <div class="text-[11px] text-emerald-400">${m.prot}g prot</div>
+              </div>
+              <button onclick="removeMeal(${m.id})" class="p-1.5 text-zinc-500 hover:text-red-400 transition" title="Supprimer">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Pro Recipes (locked if Free)
+      const isPro = appState.plan === 'pro' || appState.plan === 'elite';
+      document.getElementById('pro-recipes-grid').innerHTML = PRO_RECIPES.map(r => `
+        <div class="p-4 rounded-xl bg-dark-900 border ${isPro ? 'border-zinc-800' : 'border-zinc-800/60'} relative overflow-hidden">
+          <div class="flex items-center justify-between mb-1">
+            <h4 class="font-bold text-sm text-white">${r.title}</h4>
+            ${!isPro ? `<i data-lucide="lock" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>` : ''}
+          </div>
+          <div class="text-[11px] font-semibold text-brand-400 mb-2">${r.macros}</div>
+          <p class="text-xs text-zinc-400 ${!isPro ? 'blur-[3px] select-none' : ''}">${r.desc}</p>
+          ${!isPro ? `
+            <button onclick="switchTab('pricing')" class="mt-2 text-[11px] font-bold text-amber-300 hover:underline">
+              Débloquer la recette Pro →
+            </button>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    // --- 8. CREATOR REVENUE SIMULATOR ---
+    function updateRevenueSim() {
+      const users = parseInt(document.getElementById('sim-users').value);
+      const convPro = parseFloat(document.getElementById('sim-conv-pro').value);
+      const convElite = parseFloat(document.getElementById('sim-conv-elite').value);
+
+      document.getElementById('sim-users-val').textContent = `${users.toLocaleString('fr-FR')} utilisateurs`;
+      document.getElementById('sim-conv-pro-val').textContent = `${convPro} %`;
+      document.getElementById('sim-conv-elite-val').textContent = `${convElite} %`;
+
+      const proUsers = Math.round(users * (convPro / 100));
+      const eliteUsers = Math.round(users * (convElite / 100));
+      const freeUsers = Math.max(0, users - proUsers - eliteUsers);
+
+      // Revenue in MAD & EUR
+      const subsMad = (proUsers * 99) + (eliteUsers * 249);
+      const subsEur = Math.round((proUsers * 9.99) + (eliteUsers * 24.99));
+
+      // Estimated AdSense RPM (~0.80 MAD / 0.08 EUR per active free user/month)
+      const adsMad = Math.round(freeUsers * 0.8);
+      const adsEur = Math.round(freeUsers * 0.08);
+
+      document.getElementById('rev-subs-total').textContent = `${subsMad.toLocaleString('fr-FR')} DH`;
+      document.getElementById('rev-subs-eur').textContent = `≈ ${subsEur.toLocaleString('fr-FR')} € / mois`;
+      document.getElementById('rev-paying-users').textContent = (proUsers + eliteUsers).toLocaleString('fr-FR');
+
+      document.getElementById('rev-ads-total').textContent = `${adsMad.toLocaleString('fr-FR')} DH`;
+      document.getElementById('rev-ads-eur').textContent = `≈ ${adsEur.toLocaleString('fr-FR')} € / mois (AdSense)`;
+      document.getElementById('rev-free-users').textContent = freeUsers.toLocaleString('fr-FR');
+
+      document.getElementById('rev-grand-total').textContent = `${(subsMad + adsMad).toLocaleString('fr-FR')} DH`;
+      document.getElementById('rev-grand-eur').textContent = `≈ ${(subsEur + adsEur).toLocaleString('fr-FR')} € / mois`;
+    }
+
+    // --- 9. MASTER UI SYNCHRONIZATION ---
+    function updateUI() {
+      const isFree = appState.plan === 'free';
+      const isPro = appState.plan === 'pro';
+      const isElite = appState.plan === 'elite';
+      const isMad = appState.currency === 'MAD';
+
+      // Currency texts
+      document.getElementById('currency-btn').textContent = isMad ? 'MAD (DH)' : 'EUR (€)';
+      document.querySelector('[data-price-free]').textContent = isMad ? '0 DH' : '0 €';
+      document.getElementById('price-pro-display').textContent = isMad ? '99 DH' : '9,99 €';
+      document.getElementById('price-elite-display').textContent = isMad ? '249 DH' : '24,99 €';
+
+      // Ad Banner Visibility
+      const adBanner = document.getElementById('ad-banner-top');
+      if (isFree) {
+        adBanner.classList.remove('hidden');
+      } else {
+        adBanner.classList.add('hidden');
+      }
+
+      // Header Badge & Developer Bar
+      const badge = document.getElementById('header-plan-badge');
+      const simLabel = document.getElementById('sim-status-label');
+
+      if (isFree) {
+        badge.className = 'flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-brand-400 text-dark-950 hover:bg-brand-500 transition shadow';
+        badge.innerHTML = `<i data-lucide="crown" class="w-3.5 h-3.5"></i> Passer Pro`;
+        simLabel.textContent = 'Utilisateur Gratuit (avec pubs)';
+      } else if (isPro) {
+        badge.className = 'flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-brand-400/20 text-brand-400 border border-brand-400/40';
+        badge.innerHTML = `<i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Membre Pro`;
+        simLabel.textContent = 'Abonné FitPulse Pro (Sans pubs)';
+      } else {
+        badge.className = 'flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40';
+        badge.innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Membre Elite`;
+        simLabel.textContent = 'Abonné Elite Coaching (IA Débloquée)';
+      }
+
+      // Pricing Buttons State
+      document.getElementById('btn-plan-free').textContent = isFree ? 'Plan actuel' : 'Revenir au plan Gratuit';
+      document.getElementById('btn-plan-pro').textContent = isPro ? 'Plan actuel ✓' : 'Passer à FitPulse Pro';
+      document.getElementById('btn-plan-elite').textContent = isElite ? 'Plan actuel ✓' : 'Choisir Elite Coaching';
+
+      // Dashboard KPIs
+      const totalCals = appState.meals.reduce((acc, m) => acc + m.cals, 0);
+      const totalProt = appState.meals.reduce((acc, m) => acc + m.prot, 0);
+
+      document.getElementById('dash-cal-consumed').textContent = totalCals;
+      document.getElementById('dash-cal-target').textContent = appState.targets.calories;
+      document.getElementById('dash-cal-bar').style.width = `${Math.min(100, (totalCals / appState.targets.calories) * 100)}%`;
+
+      document.getElementById('dash-prot-consumed').textContent = `${totalProt}g`;
+      document.getElementById('dash-prot-target').textContent = appState.targets.protein;
+      document.getElementById('dash-prot-bar').style.width = `${Math.min(100, (totalProt / appState.targets.protein) * 100)}%`;
+
+      document.getElementById('dash-workouts-count').textContent = appState.workoutsCompleted;
+
+      const planNames = {
+        free: 'Plan Starter (Gratuit)',
+        pro: 'FitPulse Pro Actif',
+        elite: 'Elite Coaching IA Actif'
+      };
+      document.getElementById('dash-plan-name').textContent = planNames[appState.plan];
+
+      // Nutrition targets display
+      document.getElementById('target-prot-display').textContent = `${appState.targets.protein}g`;
+      document.getElementById('target-carbs-display').textContent = `${appState.targets.carbs}g`;
+      document.getElementById('target-fats-display').textContent = `${appState.targets.fats}g`;
+
+      renderWorkouts();
+      renderNutrition();
+      lucide.createIcons();
+    }
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', () => {
+      switchTab('dashboard');
+      updateUI();
+      updateRevenueSim();
+    });
+  </script>
+</body>
+</html>
